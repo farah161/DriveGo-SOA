@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Real black-box tests against Docker Compose; no external Python packages."""
 import argparse, datetime as dt, json, os, pathlib, subprocess, time, urllib.request, urllib.error, uuid
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-BASE=os.environ.get('DRIVEGO_URL','http://localhost:8080')
+BASE=os.environ.get('DRIVEGO_URL','http://localhost:8085')
 env={}
 for line in (ROOT/'.env').read_text().splitlines():
     if line and not line.startswith('#') and '=' in line:
@@ -37,10 +37,10 @@ def main(degraded):
     token=call('/login','POST',{'username':env['DEMO_USERNAME'],'password':env['DEMO_PASSWORD']},auth=False)['access_token']
     p=token.split('.');bad='.'.join([p[0],p[1],('B' if p[2][0]=='A' else 'A')+p[2][1:]])
     call('/api/v1/clients',expected=401,override=bad)
-    print('PASS JWT / login / token falsifié',flush=True)
+    print('PASS JWT / login / token falsifiÃ©',flush=True)
     c=call('/api/v1/clients','POST',{'name':'Smoke test','email':uuid.uuid4().hex+'@example.test','phone':'0100000000'},201)
-    cid=c['id']; call('/api/v1/clients/'+cid,'PUT',{'name':'Smoke modifié','email':c['email'],'phone':'0100000001'})
-    assert call('/api/v1/clients/'+cid)['name']=='Smoke modifié'
+    cid=c['id']; call('/api/v1/clients/'+cid,'PUT',{'name':'Smoke modifiÃ©','email':c['email'],'phone':'0100000001'})
+    assert call('/api/v1/clients/'+cid)['name']=='Smoke modifiÃ©'
     vehicles=call('/api/v1/vehicles');assert len(vehicles)>=6
     a=dt.date.today()+dt.timedelta(days=30);b=a+dt.timedelta(days=2)
     # Find a free date even after previous runs.
@@ -61,13 +61,13 @@ def main(degraded):
     req=urllib.request.Request('http://localhost:15672/api/exchanges/%2F/drivego.events/publish',data=json.dumps(pub).encode(),headers={'Authorization':'Basic '+creds,'Content-Type':'application/json'},method='POST')
     with urllib.request.urlopen(req,timeout=10) as resp:assert json.load(resp)['routed']
     time.sleep(2);assert db('notification_db',f"select count(*) from notification where reservation_id='{rid}'")=='1'
-    assert call('/api/v1/reservations/'+rid,'PUT',{'note':'Modifiée'})['note']=='Modifiée'
+    assert call('/api/v1/reservations/'+rid,'PUT',{'note':'ModifiÃ©e'})['note']=='ModifiÃ©e'
     assert call('/api/v1/reservations/'+rid,'DELETE')['status']=='CANCELLED'
     assert db('payment_db',f"select status from payment where reservation_id='{rid}'")=='REFUNDED'
     print('PASS REST -> gRPC -> SOAP -> AMQP, idempotence, annulation/remboursement',flush=True)
     for vid,card in [('V002','TEST_LOW'),('V003','TEST_INVALID')]:
         rejected=call('/api/v1/reservations','POST',booking(cid,vid,a,b,card),201)
-        assert rejected['status']=='PENDING_PAYMENT' and 'refusé' in rejected['message']
+        assert rejected['status']=='PENDING_PAYMENT' and 'refusÃ©' in rejected['message']
         retried=call('/api/v1/reservations/'+rejected['id'],'PUT',{'cardToken':'TEST_OK'});assert retried['status']=='CONFIRMED'
         call('/api/v1/reservations/'+rejected['id'],'DELETE')
     print('PASS SOAP faults / reprise',flush=True)
@@ -83,13 +83,14 @@ def main(degraded):
         try:
             compose('stop','payment');pending=call('/api/v1/reservations','POST',booking(cid,'V004',a,b),201)
             assert pending['status']=='PENDING_PAYMENT' and 'indisponible' in pending['message']
-            print('PASS payment arrêté : PENDING_PAYMENT',flush=True)
+            print('PASS payment arrÃªtÃ© : PENDING_PAYMENT',flush=True)
         finally:compose('start','payment')
         poll(lambda:'healthy' in compose('ps','payment'), 'Payment did not recover',90)
         time.sleep(17)
         recovered=call('/api/v1/reservations/'+pending['id'],'PUT',{'cardToken':'TEST_OK'});assert recovered['status']=='CONFIRMED'
         call('/api/v1/reservations/'+pending['id'],'DELETE')
-        print('PASS reprise après panne',flush=True)
-    print('Tous les scénarios exécutés avec succès.',flush=True)
+        print('PASS reprise aprÃ¨s panne',flush=True)
+    print('Tous les scÃ©narios exÃ©cutÃ©s avec succÃ¨s.',flush=True)
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--degraded',action='store_true');main(parser.parse_args().degraded)
+

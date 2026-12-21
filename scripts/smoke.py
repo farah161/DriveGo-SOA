@@ -58,7 +58,7 @@ def main(degraded):
     import base64
     creds=base64.b64encode((env['RABBITMQ_USER']+':'+env['RABBITMQ_PASSWORD']).encode()).decode()
     pub={'properties':{'content_type':'application/json'},'routing_key':'reservation.confirmed','payload':payload,'payload_encoding':'string'}
-    req=urllib.request.Request('http://localhost:15672/api/exchanges/%2F/drivego.events/publish',data=json.dumps(pub).encode(),headers={'Authorization':'Basic '+creds,'Content-Type':'application/json'},method='POST')
+    req=urllib.request.Request('http://localhost:15673/api/exchanges/%2F/drivego.events/publish',data=json.dumps(pub).encode(),headers={'Authorization':'Basic '+creds,'Content-Type':'application/json'},method='POST')
     with urllib.request.urlopen(req,timeout=10) as resp:assert json.load(resp)['routed']
     time.sleep(2);assert db('notification_db',f"select count(*) from notification where reservation_id='{rid}'")=='1'
     assert call('/api/v1/reservations/'+rid,'PUT',{'note':'ModifiÃ©e'})['note']=='ModifiÃ©e'
@@ -93,4 +93,5 @@ def main(degraded):
     print('Tous les scÃ©narios exÃ©cutÃ©s avec succÃ¨s.',flush=True)
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--degraded',action='store_true');main(parser.parse_args().degraded)
+
 

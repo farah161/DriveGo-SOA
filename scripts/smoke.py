@@ -67,7 +67,7 @@ def main(degraded):
     print('PASS REST -> gRPC -> SOAP -> AMQP, idempotence, annulation/remboursement',flush=True)
     for vid,card in [('V002','TEST_LOW'),('V003','TEST_INVALID')]:
         rejected=call('/api/v1/reservations','POST',booking(cid,vid,a,b,card),201)
-        assert rejected['status']=='PENDING_PAYMENT' and 'refusÃ©' in rejected['message']
+        assert rejected['status']=='PENDING_PAYMENT' and 'refus\u00e9' in rejected['message']
         retried=call('/api/v1/reservations/'+rejected['id'],'PUT',{'cardToken':'TEST_OK'});assert retried['status']=='CONFIRMED'
         call('/api/v1/reservations/'+rejected['id'],'DELETE')
     print('PASS SOAP faults / reprise',flush=True)
@@ -93,5 +93,6 @@ def main(degraded):
     print('Tous les scÃ©narios exÃ©cutÃ©s avec succÃ¨s.',flush=True)
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--degraded',action='store_true');main(parser.parse_args().degraded)
+
 
 

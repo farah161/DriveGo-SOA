@@ -1,0 +1,2 @@
+package tn.drivego.payment;
+public final class Bank {private Bank(){} public static void validate(String token,long amount){if(amount<=0||!"TEST_OK".equals(token)&&!"TEST_LOW".equals(token))throw new PaymentFault("InvalidCardFault","Carte de test invalide");if("TEST_LOW".equals(token))throw new PaymentFault("InsufficientFundsFault","Solde insuffisant");}}

@@ -1,0 +1,3 @@
+package tn.drivego.payment;
+import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;
+class BankTest {@Test void valid(){assertDoesNotThrow(()->Bank.validate("TEST_OK",5000));}@Test void low(){assertEquals("InsufficientFundsFault",assertThrows(PaymentFault.class,()->Bank.validate("TEST_LOW",5000)).kind);}@Test void invalid(){assertEquals("InvalidCardFault",assertThrows(PaymentFault.class,()->Bank.validate("wrong",5000)).kind);}}

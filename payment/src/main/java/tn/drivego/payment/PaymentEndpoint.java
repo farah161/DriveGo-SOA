@@ -1,0 +1,11 @@
+package tn.drivego.payment;
+import tn.drivego.contracts.payment.*;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.ws.server.endpoint.annotation.*;import org.springframework.transaction.annotation.Transactional;import java.util.UUID;
+@Endpoint public class PaymentEndpoint {
+ private final JdbcTemplate db;public PaymentEndpoint(JdbcTemplate db){this.db=db;}
+ record Pay(String id,long amount,String status){}
+ private Pay by(String field,String id){var list=db.query("select * from payment where "+field+"=?",(r,n)->new Pay(r.getString("id"),r.getLong("amount_cents"),r.getString("status")),id);return list.isEmpty()?null:list.get(0);}
+ private Pay require(String id){var p=by("id",id);if(p==null)throw new PaymentFault("PaymentNotFoundFault","Paiement inconnu");return p;}
+ @PayloadRoot(namespace=SoapConfig.NS,localPart="ProcessPaymentRequest") @ResponsePayload @Transactional public ProcessPaymentResponse process(@RequestPayload ProcessPaymentRequest q){Pay p=by("reservation_id",q.getReservationId());if(p==null){Bank.validate(q.getCardToken(),q.getAmountCents());db.update("insert into payment values(?,?,?,'PAID') on conflict(reservation_id) do nothing",UUID.randomUUID().toString(),q.getReservationId(),q.getAmountCents());p=by("reservation_id",q.getReservationId());}if(p.amount()!=q.getAmountCents())throw new PaymentFault("InvalidCardFault","Montant différent du paiement initial");var a=new ProcessPaymentResponse();a.setPaymentId(p.id());a.setStatus(p.status());return a;}
+ @PayloadRoot(namespace=SoapConfig.NS,localPart="GetPaymentStatusRequest") @ResponsePayload public GetPaymentStatusResponse status(@RequestPayload GetPaymentStatusRequest q){var p=by("id",q.getPaymentId());if(p==null)p=by("reservation_id",q.getPaymentId());if(p==null)throw new PaymentFault("PaymentNotFoundFault","Paiement inconnu");var a=new GetPaymentStatusResponse();a.setPaymentId(p.id());a.setStatus(p.status());return a;}
+ @PayloadRoot(namespace=SoapConfig.NS,localPart="RefundPaymentRequest") @ResponsePayload @Transactional public RefundPaymentResponse refund(@RequestPayload RefundPaymentRequest q){var p=require(q.getPaymentId());db.update("update payment set status='REFUNDED' where id=?",p.id());var a=new RefundPaymentResponse();a.setPaymentId(p.id());a.setStatus("REFUNDED");return a;}
+}

@@ -1,0 +1,10 @@
+package tn.drivego.reservation;
+import io.grpc.StatusRuntimeException;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import org.springframework.web.bind.MethodArgumentNotValidException;import org.springframework.dao.DataIntegrityViolationException;import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;import org.springframework.http.converter.HttpMessageNotReadableException;import java.util.*;
+@RestControllerAdvice public class Errors {
+ private ResponseEntity<?> response(HttpStatus s,String msg){return ResponseEntity.status(s).body(Map.of("status",s.value(),"message",msg));}
+ @ExceptionHandler(ApiException.class) ResponseEntity<?> api(ApiException e){return response(e.status,e.getMessage());}
+ @ExceptionHandler(MethodArgumentNotValidException.class) ResponseEntity<?> invalid(MethodArgumentNotValidException e){return ResponseEntity.badRequest().body(Map.of("status",400,"message","Données invalides","fields",e.getBindingResult().getFieldErrors().stream().map(f->Map.of("field",f.getField(),"message",Objects.toString(f.getDefaultMessage(),"Invalide"))).toList()));}
+ @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class,IllegalArgumentException.class}) ResponseEntity<?> bad(Exception e){return response(HttpStatus.BAD_REQUEST,"Format ou valeur invalide");}
+ @ExceptionHandler(DataIntegrityViolationException.class) ResponseEntity<?> conflict(Exception e){return response(HttpStatus.CONFLICT,"Contrainte de données : doublon ou référence existante");}
+ @ExceptionHandler(StatusRuntimeException.class) ResponseEntity<?> grpc(StatusRuntimeException e){return switch(e.getStatus().getCode()){case NOT_FOUND->response(HttpStatus.NOT_FOUND,"Véhicule introuvable");case FAILED_PRECONDITION->response(HttpStatus.CONFLICT,"Période ou disponibilité invalide");case DEADLINE_EXCEEDED->response(HttpStatus.GATEWAY_TIMEOUT,"Fleet : délai dépassé");default->response(HttpStatus.SERVICE_UNAVAILABLE,"Fleet indisponible");};}
+}

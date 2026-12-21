@@ -1,0 +1,177 @@
+{
+  "info": {
+    "name": "DriveGo \u2014 Payment SOAP (override demo)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "soapUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "ProcessPayment OK",
+      "request": {
+        "method": "POST",
+        "url": "{{soapUrl}}/ws",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "https://drivego.tn/payment/v1/ProcessPayment"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"https://drivego.tn/payment/v1\"><soapenv:Header/><soapenv:Body><p:ProcessPaymentRequest><p:reservationId>{{$guid}}</p:reservationId><p:amountCents>5000</p:amountCents><p:cardToken>TEST_OK</p:cardToken></p:ProcessPaymentRequest></soapenv:Body></soapenv:Envelope>"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const x=xml2Json(pm.response.text());",
+              "const m=pm.response.text().match(/<(?:[\\w-]+:)?paymentId>([^<]+)<\\//); if(m)pm.collectionVariables.set(\"paymentId\",m[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GetPaymentStatus",
+      "request": {
+        "method": "POST",
+        "url": "{{soapUrl}}/ws",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "https://drivego.tn/payment/v1/GetPaymentStatus"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"https://drivego.tn/payment/v1\"><soapenv:Header/><soapenv:Body><p:GetPaymentStatusRequest><p:paymentId>{{paymentId}}</p:paymentId></p:GetPaymentStatusRequest></soapenv:Body></soapenv:Envelope>"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RefundPayment",
+      "request": {
+        "method": "POST",
+        "url": "{{soapUrl}}/ws",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "https://drivego.tn/payment/v1/RefundPayment"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"https://drivego.tn/payment/v1\"><soapenv:Header/><soapenv:Body><p:RefundPaymentRequest><p:paymentId>{{paymentId}}</p:paymentId></p:RefundPaymentRequest></soapenv:Body></soapenv:Envelope>"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "InsufficientFundsFault",
+      "request": {
+        "method": "POST",
+        "url": "{{soapUrl}}/ws",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "https://drivego.tn/payment/v1/ProcessPayment"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"https://drivego.tn/payment/v1\"><soapenv:Header/><soapenv:Body><p:ProcessPaymentRequest><p:reservationId>{{$guid}}</p:reservationId><p:amountCents>5000</p:amountCents><p:cardToken>TEST_LOW</p:cardToken></p:ProcessPaymentRequest></soapenv:Body></soapenv:Envelope>"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 500\",()=>pm.response.to.have.status(500));",
+              "pm.test(\"Fault\",()=>pm.expect(pm.response.text()).to.include(\"InsufficientFundsFault\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "InvalidCardFault",
+      "request": {
+        "method": "POST",
+        "url": "{{soapUrl}}/ws",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "https://drivego.tn/payment/v1/ProcessPayment"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"https://drivego.tn/payment/v1\"><soapenv:Header/><soapenv:Body><p:ProcessPaymentRequest><p:reservationId>{{$guid}}</p:reservationId><p:amountCents>5000</p:amountCents><p:cardToken>TEST_INVALID</p:cardToken></p:ProcessPaymentRequest></soapenv:Body></soapenv:Envelope>"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 500\",()=>pm.response.to.have.status(500));",
+              "pm.test(\"Fault\",()=>pm.expect(pm.response.text()).to.include(\"InvalidCardFault\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

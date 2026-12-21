@@ -1,0 +1,21 @@
+syntax = "proto3";
+package drivego.fleet.v1;
+option java_package = "tn.drivego.contracts.fleet";
+option java_multiple_files = true;
+service FleetService {
+ rpc CheckAvailability(AvailabilityRequest) returns (AvailabilityResponse);
+ rpc GetVehicle(VehicleRequest) returns (Vehicle);
+ rpc StreamVehiclePosition(VehicleRequest) returns (stream Position);
+ rpc ListVehicles(Empty) returns (VehicleList);
+ rpc HoldVehicle(HoldRequest) returns (AvailabilityResponse);
+ rpc ReleaseVehicle(ReleaseRequest) returns (Empty);
+}
+message Empty {}
+message VehicleRequest { string vehicle_id = 1; }
+message AvailabilityRequest { string vehicle_id = 1; string start_date = 2; string end_date = 3; }
+message AvailabilityResponse { bool available = 1; string reason = 2; }
+message Vehicle { string id = 1; string name = 2; string category = 3; int64 daily_price_cents = 4; string transmission = 5; int32 seats = 6; }
+message VehicleList { repeated Vehicle vehicles = 1; }
+message Position { string vehicle_id = 1; double latitude = 2; double longitude = 3; int64 timestamp = 4; }
+message HoldRequest { string reservation_id = 1; AvailabilityRequest period = 2; }
+message ReleaseRequest { string reservation_id = 1; }

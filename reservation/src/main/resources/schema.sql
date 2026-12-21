@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS client(id varchar(80) PRIMARY KEY,name varchar(120) NOT NULL,email varchar(254) NOT NULL UNIQUE,phone varchar(40));
+CREATE TABLE IF NOT EXISTS reservation(id varchar(80) PRIMARY KEY,client_id varchar(80) NOT NULL REFERENCES client(id),vehicle_id varchar(30) NOT NULL,start_date date NOT NULL,end_date date NOT NULL,amount_cents bigint NOT NULL,status varchar(30) NOT NULL,payment_id varchar(80),message varchar(255),note varchar(500),created_at timestamptz NOT NULL DEFAULT now(),CHECK(end_date>start_date));
+CREATE TABLE IF NOT EXISTS outbox(event_id varchar(80) PRIMARY KEY,payload text NOT NULL,published boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now());

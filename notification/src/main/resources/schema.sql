@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS notification(event_id varchar(80) PRIMARY KEY,reservation_id varchar(80) UNIQUE NOT NULL,recipient varchar(254) NOT NULL,sent_at timestamptz NOT NULL DEFAULT now());

@@ -1,0 +1,11 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="https://drivego.tn/payment/v1" targetNamespace="https://drivego.tn/payment/v1" elementFormDefault="qualified">
+<xs:element name="ProcessPaymentRequest"><xs:complexType><xs:sequence><xs:element name="reservationId" type="xs:string"/><xs:element name="amountCents" type="xs:long"/><xs:element name="cardToken" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="ProcessPaymentResponse"><xs:complexType><xs:sequence><xs:element name="paymentId" type="xs:string"/><xs:element name="status" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="GetPaymentStatusRequest"><xs:complexType><xs:sequence><xs:element name="paymentId" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="GetPaymentStatusResponse"><xs:complexType><xs:sequence><xs:element name="paymentId" type="xs:string"/><xs:element name="status" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="RefundPaymentRequest"><xs:complexType><xs:sequence><xs:element name="paymentId" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="RefundPaymentResponse"><xs:complexType><xs:sequence><xs:element name="paymentId" type="xs:string"/><xs:element name="status" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="InsufficientFundsFault"><xs:complexType><xs:sequence><xs:element name="message" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="InvalidCardFault"><xs:complexType><xs:sequence><xs:element name="message" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="PaymentNotFoundFault"><xs:complexType><xs:sequence><xs:element name="message" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+</xs:schema>

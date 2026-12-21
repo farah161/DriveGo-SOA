@@ -1,0 +1,8 @@
+# Optional loopback access for grpcurl, SoapUI and Swagger; never use in production.
+services:
+  fleet:
+    ports: ["127.0.0.1:9091:9091"]
+  payment:
+    ports: ["127.0.0.1:8083:8083"]
+  reservation:
+    ports: ["127.0.0.1:8081:8081"]

@@ -1,0 +1,22 @@
+**/target/
+.env
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+
+# Generated and backup files
+*.jar
+*.backup
+
+# Compiled Java files
+*.class
+
+# Temporary folders
+/recovery/
+/check-class/
+
+# Local backup source
+/BookingService-original.java
+.env.example
